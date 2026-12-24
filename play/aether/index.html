@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AETHER 1.12.2 — Play</title>
+<meta name="description" content="Launch the AETHER 1.12.2 browser client.">
+<style>
+:root{color-scheme:dark;--bg:#101012;--panel:#18181b;--gold:#eac375;--muted:#aaa7a0;--line:#ffffff18}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#f7f5ef;font:14px/1.5 system-ui,Segoe UI,sans-serif}
+body{display:flex;flex-direction:column}
+.topbar{min-height:54px;display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:900;letter-spacing:.13em}.gold{color:var(--gold)}.chip{color:var(--muted);font-size:12px}.spacer{flex:1}
+.btn{border:1px solid #eac37544;background:#252321;color:#f7f5ef;padding:7px 13px;border-radius:9px;text-decoration:none;font-weight:650;cursor:pointer}
+.btn.primary{background:var(--gold);color:#15120d;border-color:transparent}
+.hint{color:var(--muted);font-size:11px}
+iframe{flex:1;width:100%;min-height:0;border:0;background:#000}
+@media(max-width:650px){.hint{display:none}.topbar{gap:7px}.chip{display:none}.btn{padding:7px 9px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div><span class="gold">♛</span> <span class="brand">AETHER</span> <span class="chip">· 1.12.2 · browser client</span></div>
+  <span class="spacer"></span>
+  <span class="hint">Click the game to focus · Right Shift opens the AETHER GUI</span>
+  <button class="btn" id="fullscreen" type="button">⛶ Fullscreen</button>
+  <a class="btn" href="../../">← Website</a>
+</header>
+<iframe id="game" src="../../game/aether.html" title="AETHER 1.12.2" allow="fullscreen; gamepad; autoplay" allowfullscreen></iframe>
+<script>
+const frame=document.getElementById("game");
+document.getElementById("fullscreen").addEventListener("click",()=>{
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(frame.requestFullscreen) frame.requestFullscreen();
+});
+function focusGame(){try{frame.contentWindow.focus()}catch(e){}}
+frame.addEventListener("load",()=>{focusGame();setTimeout(focusGame,100);setTimeout(focusGame,700)});
+document.addEventListener("click",e=>{if(e.target.closest("a"))return;setTimeout(focusGame,0)},true);
+window.addEventListener("focus",()=>setTimeout(focusGame,0));
+document.addEventListener("fullscreenchange",()=>setTimeout(focusGame,120));
+function forwardKey(e,type){
+  if(e.target===frame||e.target.closest?.("button")||e.target.closest?.("a"))return;
+  try{
+    const w=frame.contentWindow;
+    const ev=new KeyboardEvent(type,{key:e.key||"",code:e.code||"",location:e.location||0,repeat:!!e.repeat,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey,bubbles:false,cancelable:true});
+    Object.defineProperty(ev,"keyCode",{get:()=>e.keyCode});
+    Object.defineProperty(ev,"which",{get:()=>e.which});
+    w.dispatchEvent(ev);
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey)e.preventDefault();
+  }catch(err){}
+}
+document.addEventListener("keydown",e=>forwardKey(e,"keydown"));
+document.addEventListener("keyup",e=>forwardKey(e,"keyup"));
+</script>
+</body>
+</html>
